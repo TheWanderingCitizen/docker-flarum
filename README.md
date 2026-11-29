@@ -9,7 +9,7 @@
 ## About
 
 Docker image for [Flarum](https://flarum.org/), the next-generation forum
-software that makes online discussion fun.
+software that makes online discussion fun. This repo is for Citizenwiki Support.
 
 > [!TIP] 
 > Want to be notified of new releases? Check out 🔔 [Diun (Docker Image Update Notifier)](https://github.com/crazy-max/diun)
@@ -17,27 +17,28 @@ software that makes online discussion fun.
 
 ___
 
-* [Features](#features)
-* [Build locally](#build-locally)
-* [Image](#image)
-* [Environment variables](#environment-variables)
-  * [General](#general)
-  * [Flarum](#flarum)
-  * [Sidecar cron](#sidecar-cron)
-  * [Database](#database)
-* [Volumes](#volumes)
-* [Ports](#ports)
-* [Usage](#usage)
-  * [Docker Compose](#docker-compose)
-  * [Command line](#command-line)
-* [Upgrade](#upgrade)
-* [Notes](#notes)
-  * [First launch](#first-launch)
-  * [Scheduler](#scheduler)
-  * [Manage extensions](#manage-extensions)
-  * [Sending mails with SMTP](#sending-mails-with-smtp)
-* [Contributing](#contributing)
-* [License](#license)
+- [About](#about)
+- [Features](#features)
+- [Build locally](#build-locally)
+- [Image](#image)
+- [Environment variables](#environment-variables)
+  - [General](#general)
+  - [Flarum](#flarum)
+  - [Sidecar cron](#sidecar-cron)
+  - [Database](#database)
+- [Volumes](#volumes)
+- [Ports](#ports)
+- [Usage](#usage)
+  - [Docker Compose](#docker-compose)
+  - [Command line](#command-line)
+- [Upgrade](#upgrade)
+- [Notes](#notes)
+  - [First launch](#first-launch)
+  - [Scheduler](#scheduler)
+  - [Manage extensions](#manage-extensions)
+  - [Sending mails with SMTP](#sending-mails-with-smtp)
+- [Contributing](#contributing)
+- [License](#license)
 
 ## Features
 
