@@ -16,7 +16,22 @@ on:
   pull_request:
 
 jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      flarum: ${{ steps.flarum.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: flarum
+        run: |
+          version=$(sed -nE 's/^ARG FLARUM_VERSION=v?([0-9]+\.[0-9]+\.[0-9]+)$/\1/p' Dockerfile)
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
   build:
+    needs: version
     uses: docker/github-builder/.github/workflows/bake.yml@cbc9d42f8c89a55623392aadd03600965b80e963 # v1.18.1
     permissions:
       contents: read # same as global permissions
@@ -26,24 +41,23 @@ jobs:
       setup-qemu: true
       target: image-all
       output: image
-      push: ${{ github.event_name != 'pull_request' }}
+      push: ${{ github.event_name == 'push' }}
       set-meta-labels: true
-      meta-images: |
-        crazymax/flarum
-        ghcr.io/crazy-max/flarum
+      meta-images: ghcr.io/${{ github.repository }}
+      meta-flavor: latest=false
       meta-tags: |
+        type=raw,value=${{ needs.version.outputs.flarum }},priority=900
+        type=raw,value=latest,enable={{is_default_branch}}
         type=match,pattern=(.*)-r,group=1
         type=ref,event=pr
         type=edge
       meta-labels: |
         org.opencontainers.image.title=Flarum
         org.opencontainers.image.description=Flarum simple forum
-        org.opencontainers.image.vendor=CrazyMax
+        org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+        org.opencontainers.image.vendor=${{ github.repository_owner }}
     secrets:
       registry-auths: |
-        - registry: docker.io
-          username: ${{ vars.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
         - registry: ghcr.io
-          username: ${{ github.repository_owner }}
+          username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}

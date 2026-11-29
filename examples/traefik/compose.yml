@@ -62,7 +62,7 @@ services:
     restart: always
 
   flarum:
-    image: crazymax/flarum:latest
+    image: ghcr.io/thewanderingcitizen/docker-flarum:latest
     container_name: flarum
     ports:
       - target: 8000
@@ -94,7 +94,7 @@ services:
     restart: always
 
   cron:
-    image: crazymax/flarum:latest
+    image: ghcr.io/thewanderingcitizen/docker-flarum:latest
     container_name: flarum_cron
     depends_on:
       - flarum

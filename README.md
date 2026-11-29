@@ -1,10 +1,7 @@
 <p align="center"><a href="https://github.com/crazy-max/docker-flarum" target="_blank"><img height="128" src="https://raw.githubusercontent.com/crazy-max/docker-flarum/master/.github/docker-flarum.jpg"></a></p>
 
 <p align="center">
-  <a href="https://hub.docker.com/r/crazymax/flarum/tags?page=1&ordering=last_updated"><img src="https://img.shields.io/github/v/tag/crazy-max/docker-flarum?label=version&style=flat-square" alt="Latest Version"></a>
-  <a href="https://github.com/crazy-max/docker-flarum/actions?workflow=build"><img src="https://img.shields.io/github/actions/workflow/status/crazy-max/docker-flarum/build.yml?branch=master&label=build&logo=github&style=flat-square" alt="Build Status"></a>
-  <a href="https://hub.docker.com/r/crazymax/flarum/"><img src="https://img.shields.io/docker/stars/crazymax/flarum.svg?style=flat-square&logo=docker" alt="Docker Stars"></a>
-  <a href="https://hub.docker.com/r/crazymax/flarum/"><img src="https://img.shields.io/docker/pulls/crazymax/flarum.svg?style=flat-square&logo=docker" alt="Docker Pulls"></a>
+  <a href="https://github.com/TheWanderingCitizen/docker-flarum/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/TheWanderingCitizen/docker-flarum/build.yml?branch=master&label=build&logo=github&style=flat-square" alt="Build Status"></a>
   <br /><a href="https://github.com/sponsors/crazy-max"><img src="https://img.shields.io/badge/sponsor-crazy--max-181717.svg?logo=github&style=flat-square" alt="Become a sponsor"></a>
   <a href="https://www.paypal.me/crazyws"><img src="https://img.shields.io/badge/donate-paypal-00457c.svg?logo=paypal&style=flat-square" alt="Donate Paypal"></a>
 </p>
@@ -54,7 +51,7 @@ ___
 ## Build locally
 
 ```shell
-git clone https://github.com/crazy-max/docker-flarum.git
+git clone https://github.com/TheWanderingCitizen/docker-flarum.git
 cd docker-flarum
 
 # Build image and output to docker (default)
@@ -66,15 +63,20 @@ docker buildx bake image-all
 
 ## Image
 
-| Registry                                                                                          | Image                      |
-|---------------------------------------------------------------------------------------------------|----------------------------|
-| [Docker Hub](https://hub.docker.com/r/crazymax/flarum/)                                           | `crazymax/flarum`          |
-| [GitHub Container Registry](https://github.com/users/crazy-max/packages/container/package/flarum) | `ghcr.io/crazy-max/flarum` |
+GitHub Actions publishes `ghcr.io/thewanderingcitizen/docker-flarum` to this
+repository's [GitHub Container Registry package](https://github.com/TheWanderingCitizen/docker-flarum/pkgs/container/docker-flarum).
+Use `:1.8.22` for the Flarum 1.8.22 build or `:latest` to track builds from `master`.
+GHCR starts new packages as private. Make the package public in its settings to
+enable anonymous pulls.
+
+Flarum 1.8.22 requires Flysystem 1.x. The image allows that dependency to install
+and keeps its advisory visible in `composer audit`.
+[CVE-2026-102601](https://github.com/advisories/GHSA-cxf4-7mrp-vvpr)
 
 Following platforms for this image are available:
 
 ```
-$ docker buildx imagetools inspect crazymax/flarum --format "{{json .Manifest}}" | \
+$ docker buildx imagetools inspect ghcr.io/thewanderingcitizen/docker-flarum:latest --format "{{json .Manifest}}" | \
   jq -r '.manifests[] | select(.platform.os != null and .platform.os != "unknown") | .platform | "\(.os)/\(.architecture)\(if .variant then "/" + .variant else "" end)"'
 
 linux/amd64
@@ -169,7 +171,7 @@ docker run -d -p 8000:8000 --name flarum \
   -v $(pwd)/data:/data \
   -e "DB_HOST=db" \
   -e "FLARUM_BASE_URL=http://127.0.0.1:8000" \
-  crazymax/flarum:latest
+  ghcr.io/thewanderingcitizen/docker-flarum:latest
 ```
 
 > [!WARNING]
@@ -177,8 +179,10 @@ docker run -d -p 8000:8000 --name flarum \
 
 ## Upgrade
 
-You can upgrade Flarum automatically through the UI, it works well. But I
-recommend to recreate the container whenever I push an update:
+This image runs Flarum 1.8.22. If your database was upgraded to Flarum 2.x,
+restore a Flarum 1.x backup before starting this image against it.
+
+To update an existing Flarum 1.x deployment, pull the image and recreate the containers.
 
 ```bash
 docker compose pull
@@ -211,7 +215,7 @@ docker run -d --name flarum_cron \
   -e "DB_PASSWORD=flarum" \
   -e "FLARUM_BASE_URL=http://127.0.0.1:8000" \
   -e "SIDECAR_CRON=1" \
-  crazymax/flarum:latest
+  ghcr.io/thewanderingcitizen/docker-flarum:latest
 ```
 
 Run only one cron sidecar per Flarum installation. The default

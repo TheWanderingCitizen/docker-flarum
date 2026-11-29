@@ -28,6 +28,8 @@ jobs:
       -
         name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       -
         name: Set up QEMU
         uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
@@ -61,7 +63,9 @@ jobs:
         name: Check Flarum version and start cron
         run: |
           set -eux
-          docker compose exec -T flarum composer show --working-dir /opt/flarum flarum/core | grep -E '^versions[[:space:]]+: \* v?2\.'
+          version=$(sed -n 's/^ARG FLARUM_VERSION=//p' ../Dockerfile)
+          docker compose exec -T flarum composer show --working-dir /opt/flarum --format=json flarum/core |
+            jq -e --arg version "$version" '.versions == [$version]'
           docker compose up -d cron
         working-directory: test
         env:

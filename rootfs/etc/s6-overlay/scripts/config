@@ -152,12 +152,6 @@ while ! "${dbcmd[@]}" -e "show databases;" >/dev/null 2>&1; do
   fi
 done
 echo "Database ready!"
-DB_DRIVER=mysql
-dbversion=$("${dbcmd[@]}" -Nse 'SELECT VERSION()')
-if [[ "$dbversion" == *MariaDB* ]]; then
-  DB_DRIVER=mariadb
-fi
-echo "Using ${DB_DRIVER} database driver..."
 counttables=$("${dbcmd[@]}" "$DB_NAME" -Nse 'SHOW TABLES' | wc -l)
 
 # Enforce no prefix for db
@@ -185,7 +179,7 @@ if [ "${counttables}" -eq "0" ]; then
 debug: ${FLARUM_DEBUG}
 baseUrl: ${FLARUM_BASE_URL}
 databaseConfiguration:
-  driver: ${DB_DRIVER}
+  driver: mysql
   host: ${DB_HOST}
   database: ${DB_NAME}
   username: ${DB_USER}
@@ -214,7 +208,7 @@ gosu flarum:flarum cat >/opt/flarum/config.php <<EOL
   'debug' => ${FLARUM_DEBUG},
   'database' =>
   array (
-    'driver' => '${DB_DRIVER}',
+    'driver' => 'mysql',
     'host' => '${DB_HOST}',
     'port' => ${DB_PORT},
     'database' => '${DB_NAME}',
@@ -271,4 +265,4 @@ if [ "$SIDECAR_CRON" = "1" ]; then
 fi
 
 gosu flarum:flarum php flarum migrate --no-interaction
-gosu flarum:flarum php flarum cache:clear --force
+gosu flarum:flarum php flarum cache:clear

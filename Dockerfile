@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-ARG FLARUM_VERSION=v2.0.2
+ARG FLARUM_VERSION=v1.8.22
 ARG ALPINE_VERSION=3.24
 
 FROM tianon/gosu:latest AS gosu
@@ -57,7 +57,9 @@ ENV S6_BEHAVIOUR_IF_STAGE2_FAILS="2" \
 ARG FLARUM_VERSION
 RUN mkdir -p /opt/flarum \
   && curl -sSL https://getcomposer.org/installer | php -- --install-dir=/usr/bin --filename=composer \
-  && COMPOSER_CACHE_DIR="/tmp" composer create-project flarum/flarum /opt/flarum "^2.0" --no-install \
+  && COMPOSER_CACHE_DIR="/tmp" composer create-project flarum/flarum /opt/flarum "^1.8" --no-install \
+  && composer config --working-dir /opt/flarum --json policy.advisories.ignore-id \
+    '{"GHSA-cxf4-7mrp-vvpr":{"on-audit":false,"reason":"Flarum 1.8 requires Flysystem 1.x. The upstream fix is in Flysystem 3.x."}}' \
   && COMPOSER_CACHE_DIR="/tmp" composer require --working-dir /opt/flarum flarum/core:${FLARUM_VERSION} --update-no-dev \
   && composer clear-cache \
   && addgroup -g ${PGID} flarum \
